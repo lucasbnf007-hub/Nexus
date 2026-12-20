@@ -364,6 +364,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .plt{display:flex;align-items:center;gap:6px;min-height:90px}.plt i{display:grid;place-items:center;width:26px;border-radius:7px;background:linear-gradient(180deg,#5ED98A,#1FA85A);color:#06240F;font:700 11px var(--rd)}
 .fitl{display:grid;gap:10px;margin-top:14px}.fm{max-width:86%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.42;overflow-wrap:anywhere}.fm.u{justify-self:end;background:linear-gradient(160deg,#7FE3A6,#1FA85A);color:#06240F;border-bottom-right-radius:6px}.fm.a{justify-self:start;background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:6px}.dt{display:inline-block;width:34px;height:8px;background:radial-gradient(circle,#aaa 3px,transparent 3.5px) 0 0/12px 8px;animation:dtm 1s steps(3) infinite}@keyframes dtm{to{background-position:36px 0}}.fitf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(412px,calc(100% - 28px));display:flex;gap:8px;z-index:6;padding:6px;border-radius:30px;background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line2)}.fitf input{flex:1;border:0;background:none;color:var(--ink);font:16px var(--sf);padding:0 12px;outline:none}.fs{width:42px;height:42px;border-radius:50%;border:0;background:var(--brand);color:#06240F;display:grid;place-items:center}.fs .i{width:20px;height:20px}#lock{position:fixed;inset:0;z-index:100;background:#050505;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}#lock img{width:120px;height:120px;border-radius:28px}#lock h2{margin:8px 0 0;font-size:28px}#lock p{margin:0;color:var(--mute)}
 </style>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -774,7 +775,7 @@ function genPlan(pf,opts){opts=opts||{};
     plan.push({id:rid('p'),weekday:days[i],letter:'A',name:SESSN[k]+(names.filter(x=>x===k).length>1?' '+String.fromCharCode(65+off):''),source:'gerador',
      exercises:list.map(e=>{const c=e.comp;let reps=goal==='forca'?(c?'4-6':'8-10'):goal==='emagrecer'?'12-15':goal==='condicionamento'?'15-20':(c?'6-10':'10-15');
       if(e.name==='Prancha')reps='40 s';
-      let sets=lvl==='iniciante'?3:(c?4:3);if(mins<=30)sets=Math.max(2,sets-1);
+      let sets=lvl==='iniciante'?3:(c?4:3);if(mins<=30)sets=Math.max(2,sets-1);if(opts.focus&&opts.focus.includes(e.group))sets=Math.min(5,sets+1);
       const ld=startLoad(e,pf)*(goal==='emagrecer'?.85:1);
       return{name:e.name,group:e.group,sets,reps,load_kg:ld<20?Math.round(ld):Math.round(ld/2.5)*2.5,rest_s:goal==='forca'&&c?150:goal==='emagrecer'?45:c?105:65,tip:e.how,note:null}})})});
   const imcT=bodyStats(pf).imcTxt;
@@ -832,9 +833,9 @@ function drawW(){const el=$('#wsp');if(!el)return;const W=B().w.slice(-12),w=el.
 function sheetCmp(){const a=PH[PH.length-2],b=PH[PH.length-1];
   sheet(`<h3 class="t">Antes e depois</h3><p class="demo" style="margin:0 4px 12px;text-align:left">${dBR(a.d)} e ${dBR(b.d)}</p><div class="cmp">${ANG.map(([k,n])=>`<div><b>${n}</b><div class="cm">${a[k]?`<img src="${a[k]}" alt="">`:'<i>sem foto</i>'}${b[k]?`<img src="${b[k]}" alt="">`:'<i>sem foto</i>'}</div></div>`).join('')}</div>`)}
 /* ---------- gerador: tela de prévia ---------- */
-let GEN=null;
+let GEN=null,GENFOCUS=null;
 function sheetGen(k){const pf=S.profile;if(!(+pf.height_cm>0&&+pf.body_weight>0)){close();tab='corpo';render();toast('Preencha altura e peso primeiro');return}
-  GEN=genPlan(pf,k&&k!=='auto'?{split:k}:{});const so=[['auto','Automático'],['fb','Corpo inteiro'],['ul','Superior/Inferior'],['ppl3','Empurrar/Puxar/Pernas'],['ppl6','PPL 6 dias'],['bro','Um grupo por dia']];
+  GEN=genPlan(pf,{...(k&&k!=='auto'?{split:k}:{}),focus:GENFOCUS});GENFOCUS=null;const so=[['auto','Automático'],['fb','Corpo inteiro'],['ul','Superior/Inferior'],['ppl3','Empurrar/Puxar/Pernas'],['ppl6','PPL 6 dias'],['bro','Um grupo por dia']];
   sheet(`<h3 class="t">Treino para você</h3>
   <nav class="chips" style="margin:0 -16px 8px">${so.map(([id,n])=>`<button class="chp${(k||'auto')===id?' on':''}" data-gen="${id}">${n}</button>`).join('')}</nav>
   <div class="card" style="padding:4px 16px">${GEN.notes.map(n=>`<div class="li"><div class="d" style="font-weight:400;font-size:14.5px;line-height:1.4">${esc(n)}</div></div>`).join('')}</div>
@@ -1025,20 +1026,20 @@ FICHA ATUAL:\n${plan}
 HISTÓRICO (3 semanas, por exercício):\n${Object.entries(by).slice(0,25).map(([n,a])=>n+': '+a.slice(-4).join(', ')).join('\n')||'(sem registros)'}`}
 const FITSYS=`Você é a Fit Treino, a IA de treino do app Ficha. Fale em português do Brasil, de forma direta, amigável e curta (no máximo uns 180 palavras, salvo se pedirem mais). Use os dados do usuário abaixo para personalizar. Regras: você é uma treinadora virtual, não médica: não diagnostique, não prescreva remédios nem dietas extremas, e mande procurar médico ou profissional de educação física se houver dor, lesão ou doença. Nunca invente números: se faltar dado, diga o que falta. Ao analisar fotos, faça só avaliação visual respeitosa de proporções, postura e simetria e diga o que priorizar no treino; não estime percentual de gordura nem julgue o corpo; se as fotos não forem do próprio usuário ou não mostrarem o corpo, diga que não dá para avaliar. Sugira ajustes concretos (grupos, séries, progressão), com no máximo 4 pontos.`;
 const fitFmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
-function fitDraw(){const el=$('#fitl');if(!el)return;el.innerHTML=FIT.map(m=>`<div class="fm ${m.r==='user'?'u':'a'}">${fitFmt(m.t||'...')}</div>`).join('')+(FITBUSY&&FIT.length&&FIT[FIT.length-1].r==='user'?'<div class="fm a"><i class="dt"></i></div>':'');scrollTo(0,document.body.scrollHeight)}
+function fitDraw(){const el=$('#fitl');if(!el)return;el.innerHTML=FIT.map(m=>`<div class="fm ${m.r==='user'?'u':'a'}">${fitFmt(m.t||'...')}${m.act?`<button class="cta" style="margin-top:10px" data-fitplan="${esc(m.act.split||'auto')}" data-foco="${esc((m.act.foco||[]).join(','))}">Montar o treino com essa análise</button>`:''}</div>`).join('')+(FITBUSY&&FIT.length&&FIT[FIT.length-1].r==='user'?'<div class="fm a"><i class="dt"></i></div>':'');scrollTo(0,document.body.scrollHeight)}
 function vFit(){return `<header class="top"><div><p>Sua IA de treino</p><h1>Fit Treino</h1></div><img src="${LOGO}" alt="" style="width:44px;height:44px;border-radius:12px"></header>
  <div id="fitl" class="fitl"></div>
  ${FIT.length?'':`<section class="card" style="margin-top:14px"><b style="font-size:17px">Oi! Eu sou a Fit Treino.</b><p style="margin:6px 0 0;color:var(--mute);font-size:15px;line-height:1.45">Conheço os seus dados, a sua ficha e o seu histórico. Pergunte qualquer coisa de treino. Dentro do Claude também analiso as suas fotos.</p></section>
  <button class="cta" data-fit="photos">${ic('spark')}Analisar minhas fotos</button>
  <nav class="chips" style="flex-wrap:wrap;overflow:visible;margin:12px 0 0;padding:0">${FITQ.map(q=>`<button class="chp" data-fit="${esc(q)}">${esc(q)}</button>`).join('')}</nav>
- <p class="demo" style="text-align:left;margin-top:14px">Dentro do Claude as respostas vêm da IA completa. No site, uma IA pequena roda no seu aparelho (baixa uns 400 MB na primeira vez) e nada sai do celular. As fotos só são enviadas à IA do Claude quando você pede a análise. Não substitui médico nem profissional de educação física.</p>`}
+ <p class="demo" style="text-align:left;margin-top:14px">Grátis e sem assinatura. Conversas de texto usam a IA do site (até 30 por dia) e, quando acabam ou sem internet, uma IA pequena no seu aparelho. A análise de fotos usa a IA na nuvem (3 por dia): as fotos são enviadas só nessa hora, não são guardadas, e a análise é orientação, não diagnóstico.</p>`}
  ${FIT.length?'<button class="quiet" data-act="fitclear" style="margin-top:16px">Limpar conversa</button>':''}
  <div style="height:84px"></div><form id="fFit" class="fitf"><input name="q" placeholder="Pergunte à Fit Treino" autocomplete="off" maxlength="500"><button class="fs" aria-label="Enviar">${ic('up')}</button></form>`}
 function dataBlob(u){const p=u.split(','),b=atob(p[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
 async function fitSend(text,photos){if(FITBUSY||!text)return;
   let sample=null;try{sample=window.claude&&claude.use?await claude.use('sample'):null}catch(e){}
   FIT.push({r:'user',t:text});if(tab!=='fit'){tab='fit';render()}
-  if(!sample){if(photos){FIT.push({r:'assistant',t:'A análise de fotos só funciona com a IA completa, dentro do Claude. Aqui no site eu respondo só perguntas de texto.'});fitSave();return fitDraw()}return fitLocal(text)}
+  if(!sample)return fitRemote(text,photos);
   let imgs=[];if(photos){const l=PH[PH.length-1];if(!l){FIT.push({r:'assistant',t:'Você ainda não tem fotos. Tire as 4 na aba Corpo e peça de novo.'});return fitDraw()}
     imgs=ANG.map(([k])=>l[k]).filter(Boolean).map(dataBlob);let lim={};try{lim=await sample.limits()}catch(e){}
     if(!lim.images){FIT.push({r:'assistant',t:'Aqui não consigo receber imagens. Tente abrir o app pelo Claude.'});return fitDraw()}}
@@ -1067,6 +1068,28 @@ async function fitLocal(text){const cur={r:'assistant',t:''};
   catch(e){cur.t='Não consegui carregar a IA local neste aparelho. A IA completa funciona dentro do Claude.'}
   FITBUSY=false;fitSave();fitDraw()}
 
+/* IA na nuvem do site (servidor da Vercel, a chave nunca vai para o navegador). Se falhar, cai na IA local grátis. */
+function fitQ(kind,max){let q={};try{q=JSON.parse(localStorage.getItem('ficha-fitq'))||{}}catch(e){}if(q.d!==TODAY)q={d:TODAY,p:0,c:0};
+  return{ok:q[kind]<max,inc(){q[kind]++;try{localStorage.setItem('ficha-fitq',JSON.stringify(q))}catch(e){}}}}
+async function fitRemote(text,photos){
+  const cur={r:'assistant',t:''};
+  try{
+    if(photos){const l=PH[PH.length-1];if(!l){FIT.push({r:'assistant',t:'Você ainda não tem fotos. Tire as 4 na aba Corpo e peça de novo.'});fitSave();return fitDraw()}
+      const q=fitQ('p',3);if(!q.ok){FIT.push({r:'assistant',t:'Você já analisou fotos 3 vezes hoje. Amanhã tem mais, de graça. Enquanto isso, posso ajustar o treino com perguntas de texto.'});fitSave();return fitDraw()}
+      FITBUSY=true;FIT.push(cur);cur.t='Analisando as suas fotos...';fitDraw();
+      const r=await fetch('/api/fit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'photos',ctx:fitCtx(),images:ANG.map(([k])=>l[k]).filter(Boolean)})});
+      const j=await r.json();if(!r.ok)throw new Error(j.error||'erro');q.inc();
+      cur.t=(j.analise||'Não consegui analisar essas fotos.')+(j.foco&&j.foco.length?'\n\n**Foco sugerido:** '+j.foco.map(g=>GRPN[g]||g).join(', ')+'.':'')+(j.cuidados&&j.cuidados.length?'\n\n**Cuidados:** '+j.cuidados.join(' '):'')+'\n\nSou uma IA, não uma médica: isto é só uma orientação para o treino.';
+      if(j.divisao||(j.foco&&j.foco.length))cur.act={split:j.divisao||'auto',foco:j.foco||[]};
+      FITBUSY=false;fitSave();return fitDraw()}
+    const q=fitQ('c',30);if(!q.ok)return fitLocal(text);
+    FITBUSY=true;FIT.push(cur);fitDraw();
+    const msgs=FIT.slice(-9,-1).map(m=>({role:m.r==='user'?'user':'assistant',content:m.t}));
+    const r=await fetch('/api/fit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'chat',ctx:fitCtx(),messages:msgs})});
+    const j=await r.json();if(!r.ok)throw new Error(j.error||'erro');q.inc();cur.t=j.text||'Não consegui responder agora.';FITBUSY=false;fitSave();fitDraw()
+  }catch(e){FITBUSY=false;if(photos){cur.t='Não consegui analisar as fotos agora ('+((e&&e.message)||'sem conexão')+'). Tente de novo mais tarde. A análise de fotos precisa de internet.';fitSave();return fitDraw()}
+    const i=FIT.indexOf(cur);if(i>=0)FIT.splice(i,1);return fitLocal(text)}}
+
 /* ---------- eventos ---------- */
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,#shade');if(!t)return;
@@ -1086,6 +1109,7 @@ document.addEventListener('click',async e=>{
     const left=(+ex.sets||0)-(done+1);startTimer(+ex.rest_s||S.profile.rest_seconds||90,ex.name,left>0?`Próxima: ${ex.name} · série ${done+2} de ${ex.sets}`:'Exercício concluído. Próximo da ficha');return}
   if(t.dataset.tm){if(t.dataset.tm==='skip'){if(T&&T.done){stopTimer();close();return}stopTimer();close();return}T&&(T.end+=(+t.dataset.tm)*1e3,T.total=Math.max(T.total,(T.end-Date.now())/1e3),T.done=false,clearInterval(tmI),tmI=setInterval(tick,200),tick());return}
   const ds=t.dataset;
+  if(ds.fitplan!==undefined){GENFOCUS=(ds.foco||'').split(',').filter(Boolean);return sheetGen(ds.fitplan)}
   if(ds.fit){const q=ds.fit==='photos'?FITPH:ds.fit;if(ds.fit==='photos'&&!PH.length){tab='corpo';render();toast('Tire as fotos primeiro');return}tab='fit';render();return fitSend(q,ds.fit==='photos')}
   if(ds.st){const[i,j]=ds.st.split(',').map(Number),x=S.session.items[i].sets[j],o=['N','W','D','F'];x.t=o[(o.indexOf(x.t)+1)%4];save();render();return}
   if(ds.ck){const[i,j]=ds.ck.split(',').map(Number);return sessCheck(i,j)}
@@ -1173,6 +1197,10 @@ try{const lk=document.createElement('link');lk.rel='icon';lk.href=LOGO;document.
 /* ---------- início ---------- */
 init();render();lockShow();let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(hid&&Date.now()-hid>60000)lockShow()});
 }
+</script>
+<script>
+try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}catch(e){}
+try{if(parent!==window)parent.postMessage({type:'mockup-theme',background:'#050505',isDark:true},'*')}catch(e){}
 </script>
 </body>
 </html>

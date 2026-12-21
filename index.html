@@ -388,6 +388,14 @@ textarea.esc-in2{height:auto;padding:12px 14px;resize:vertical}
 .esc-sug{font-size:12px;color:var(--acc);min-width:110px}
 .esc-det{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
 .esc-det summary{cursor:pointer;font-weight:700;font-size:15px}
+.esc-root{--glass:#ffffff;--line:#e5e7eb;--line2:#dfe5ee;--ink:#171923;--mute:#6b7280;--acc:#1d9bf0;--brand:linear-gradient(140deg,#1d9bf0,#5365e8);background:#f7f8fb;color:#171923;border-radius:24px;padding:16px 14px 24px;color-scheme:light}
+.esc-root .top p{color:#6b7280}
+.esc-root .card,.esc-root .esc-det{background:#fff;border:1px solid #e5e7eb;color:#171923;box-shadow:0 8px 30px rgba(26,54,93,.08)}
+.esc-root .esc-op.on{background:rgba(29,155,240,.1);color:#1d9bf0;border-color:#1d9bf0}
+.esc-root .esc-go{color:#fff}
+.esc-root .esc-sug{color:#1d9bf0}
+.esc-root .esc-btn2{color:#1d9bf0}
+.esc-root .esc-in,.esc-root .esc-in2,.esc-root .esc-op{background:#fff;color:#171923}
 </style>
 </head>
 <body>
@@ -1177,7 +1185,7 @@ function vEscolher(){
   <p class="esc-l">6. Tem limitação de saúde ou lesão? (opcional)</p><textarea class="esc-in2" data-escin="lim" rows="2" placeholder="Ex.: dor no joelho">${esc(ESC.lim)}</textarea>
   <button class="esc-go" id="esc-go">Ver minha ficha</button><p class="esc-err">${esc(ESC.err||'')}</p></section>`;
  const todas=Object.values(ESC_PLANOS).map(p=>`<details class="esc-det"><summary>${esc(p.nome)}</summary><p class="esc-m">${esc(p.freq)}</p>${escTabela(p)}</details>`).join('');
- return `<header class="top"><div><p>Treino sob medida</p><h1>Escolher ficha</h1></div></header>${quiz}${res}<h2 class="esc-h" style="font-size:18px;margin:22px 0 8px">Todas as fichas</h2>${todas}<p class="esc-m" style="margin-top:14px">Em todas as fichas: aqueça 5 minutos antes. Se sentir dor, pare o exercício. Quem tem problema de saúde deve falar com o médico antes de começar.</p>`}
+ return `<div class="esc-root"><header class="top"><div><p>Treino sob medida</p><h1>Escolher ficha</h1></div></header>${quiz}${res}<h2 class="esc-h" style="font-size:18px;margin:22px 0 8px">Todas as fichas</h2>${todas}<p class="esc-m" style="margin-top:14px">Em todas as fichas: aqueça 5 minutos antes. Se sentir dor, pare o exercício. Quem tem problema de saúde deve falar com o médico antes de começar.</p></div>`}
 function escSet(k,v){ESC[k]=v;ESC.ok=false;ESC.err='';escSave();render()}
 function escGo(){
  if(!ESC.obj||!ESC.dias||!ESC.local){ESC.err='Escolha objetivo, dias e onde você treina.';render();return}

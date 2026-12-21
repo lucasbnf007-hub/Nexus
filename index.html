@@ -1164,6 +1164,7 @@ function vEscolher(){
  if(ESC.ok){
   const ch=escEscolher(ESC),p=ESC_PLANOS[ch],mot=[ESC_MOTIVOS[ch]];
   if(ESC.obj==='massa'&&ch!=='abc')mot.push('Para ganhar massa, aumente a carga quando completar todas as repetições com boa técnica.');
+  if(ESC.obj==='massa'&&ch==='corpo'&&Number(ESC.dias)<=3)mot.push('Com 3 dias por semana, a ficha de corpo inteiro é a que melhor cabe na sua rotina.');
   if(Number(ESC.dias)<=2)mot.push('Com só 2 dias, faça A e B na semana, e tente manter a frequência.');
   res=`<section class="card esc-card"><p class="esc-m">Sua ficha</p><h2 class="esc-titulo">${esc(p.nome)}</h2><p class="esc-m">${esc(p.freq)}</p><p class="esc-h">Por que esta ficha</p><ul class="esc-m">${mot.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${escTabela(p)}<p class="esc-m" style="margin-top:12px">Dica: anote a carga de cada exercício. Na semana seguinte, tente um pouco mais de peso ou uma repetição a mais.</p><button class="esc-btn2" id="esc-again">Refazer as perguntas</button></section>`;
  }

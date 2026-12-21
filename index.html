@@ -365,6 +365,30 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fitl{display:grid;gap:10px;margin-top:14px}.fm{max-width:86%;padding:11px 14px;border-radius:20px;font-size:15.5px;line-height:1.42;overflow-wrap:anywhere}.fm.u{justify-self:end;background:linear-gradient(160deg,#7FE3A6,#1FA85A);color:#06240F;border-bottom-right-radius:6px}.fm.a{justify-self:start;background:var(--glass2);border:1px solid var(--line);border-bottom-left-radius:6px}.dt{display:inline-block;width:34px;height:8px;background:radial-gradient(circle,#aaa 3px,transparent 3.5px) 0 0/12px 8px;animation:dtm 1s steps(3) infinite}@keyframes dtm{to{background-position:36px 0}}.fitf{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));width:min(412px,calc(100% - 28px));display:flex;gap:8px;z-index:6;padding:6px;border-radius:30px;background:rgba(30,30,32,.8);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border:1px solid var(--line2)}.fitf input{flex:1;border:0;background:none;color:var(--ink);font:16px var(--sf);padding:0 12px;outline:none}.fs{width:42px;height:42px;border-radius:50%;border:0;background:var(--brand);color:#06240F;display:grid;place-items:center}.fs .i{width:20px;height:20px}#lock{position:fixed;inset:0;z-index:100;background:#050505;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:24px}#lock img{width:120px;height:120px;border-radius:28px}#lock h2{margin:8px 0 0;font-size:28px}#lock p{margin:0;color:var(--mute)}
 </style>
 <link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.esc-card{padding:16px 16px 18px}
+.esc-titulo{font-size:20px;margin:4px 0 6px;letter-spacing:-.3px}
+.esc-l{font-size:13px;font-weight:700;color:var(--mute);margin:14px 2px 8px}
+.esc-l:first-child{margin-top:0}
+.esc-h{font-size:14px;font-weight:700;margin:14px 0 6px}
+.esc-m{font-size:13px;color:var(--mute);line-height:1.5;margin:4px 0}
+.esc-g{display:flex;flex-wrap:wrap;gap:8px}
+.esc-op{border:1px solid var(--line2);background:var(--glass);color:var(--ink);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.esc-op.on{border-color:var(--acc);background:rgba(127,227,166,.14);color:var(--acc)}
+.esc-in2{width:100%;height:46px;border-radius:14px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);padding:0 14px;font-size:16px;font-family:inherit}
+textarea.esc-in2{height:auto;padding:12px 14px;resize:vertical}
+.esc-go{width:100%;height:52px;border:0;border-radius:16px;background:var(--brand);color:#06140b;font-weight:800;font-size:16px;margin-top:16px;cursor:pointer}
+.esc-err{color:#ff8a8a;font-size:13px;min-height:18px;margin:8px 0 0}
+.esc-btn2{background:none;border:0;color:var(--acc);font-weight:700;font-size:14px;padding:12px 0 0;cursor:pointer}
+.esc-wrap{overflow-x:auto}
+.esc-t{width:100%;min-width:560px;border-collapse:collapse;font-size:12px;margin-top:4px}
+.esc-t th,.esc-t td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.esc-t th{color:var(--mute);font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.2px}
+.esc-in{width:54px;height:32px;border-radius:10px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);padding:0 6px;font-size:15px}
+.esc-sug{font-size:12px;color:var(--acc);min-width:110px}
+.esc-det{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.esc-det summary{cursor:pointer;font-weight:700;font-size:15px}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -573,7 +597,7 @@ function animate(){
   }));
 }
 function render(){
-  const v={treino:vTreino,evo:vEvo,ficha:vFicha,corpo:vCorpo,mais:vMais,sessao:vSessao,fit:vFit}[tab]||vTreino;
+  const v={treino:vTreino,evo:vEvo,ficha:vFicha,corpo:vCorpo,mais:vMais,sessao:vSessao,fit:vFit,escolher:vEscolher}[tab]||vTreino;
   $('#app').innerHTML=v();
   if(tab==='evo')$('#app').insertAdjacentHTML('beforeend',calHTML()+heatHTML()+prHTML());
   if(tab==='corpo')drawW();
@@ -923,6 +947,7 @@ function vMais(){const pr=S.profile;
   <button class="opt" data-act="plates">${tile('db',SKY)}<div><b>Calculadora de anilhas</b><small>Quais discos colocar na barra</small></div>${ic('chev')}</button>
   <button class="opt" data-act="orm">${tile('trophy',GOLD)}<div><b>1RM e carga máxima</b><small>Tabela de porcentagens (Training Max 90%)</small></div>${ic('chev')}</button>
   <button class="opt" data-act="tmpl">${tile('cal',BRAND)}<div><b>Fichas prontas</b><small>Corpo inteiro, superior/inferior, PPL</small></div>${ic('chev')}</button>
+  <button class="opt" data-tab="escolher">${tile('spark',GOLD)}<div><b>Escolher minha ficha</b><small>Responda 6 perguntas e veja a ficha que combina com você</small></div>${ic('chev')}</button>
   <button class="opt" data-act="timer">${tile('watch',TEAL)}<div><b>Timer de descanso</b><small>${mmss(pr.rest_seconds||90)}</small></div>${ic('chev')}</button>
   <button class="opt" data-act="${lockId()?'lockoff':'lock'}">${tile('lock',['#8E8E93','#3A3A3C'])}<div><b>Bloqueio com Face ID ou digital</b><small>${lockId()?'Ativado. Toque para desativar':'Pede a sua biometria ao abrir o app'}</small></div>${ic('chev')}</button>
   <form id="fProf"><div class="sec"><h2>Preferências</h2></div><section class="card" style="padding:4px 16px 16px">
@@ -1091,10 +1116,87 @@ async function fitRemote(text,photos){
     const i=FIT.indexOf(cur);if(i>=0)FIT.splice(i,1);return fitLocal(text)}}
 
 /* ---------- eventos ---------- */
+/* ===== Escolher ficha: quiz, ficha sugerida e progressão ===== */
+const ESC_PLANOS={
+corpo:{nome:'Corpo inteiro na academia',freq:'3 dias por semana. Faça A, B e C alternando (segunda A, quarta B, sexta C).',blocos:[
+ {titulo:'Treino A',itens:[['Agachamento (goblet ou livre)','3 × 8–10','90 s'],['Supino reto com halteres','3 × 8–12','90 s'],['Remada sentada','3 × 8–12','60 s'],['Desenvolvimento com halteres','2 × 10–12','60 s'],['Prancha','3 × 30–45 s','45 s']]},
+ {titulo:'Treino B',itens:[['Levantamento terra romeno','3 × 8–10','90 s'],['Puxada na frente','3 × 10–12','60 s'],['Supino inclinado com halteres','3 × 10–12','60 s'],['Elevação lateral','3 × 12–15','45 s'],['Rosca direta + tríceps na polia (em sequência)','2 × 10–12 cada','45 s']]},
+ {titulo:'Treino C',itens:[['Leg press','3 × 10–12','90 s'],['Flexão de braço (ou supino na máquina)','3 × máximo','60 s'],['Remada unilateral com halter','3 × 10 cada lado','60 s'],['Avanço (passada)','2 × 10 cada perna','60 s'],['Abdominal crunch','3 × 15','45 s']]}]},
+abc:{nome:'Hipertrofia ABC na academia',freq:'4 dias por semana, um grupo muscular principal por dia. Use só se já tiver alguma base de treino.',blocos:[
+ {titulo:'Dia 1 · Peito e tríceps',itens:[['Supino reto com barra ou halteres','4 × 8–10','90 s'],['Supino inclinado com halteres','3 × 10–12','75 s'],['Crucifixo na polia','3 × 12–15','60 s'],['Tríceps na polia (corda)','3 × 10–12','60 s']]},
+ {titulo:'Dia 2 · Costas e bíceps',itens:[['Barra fixa ou puxada na frente','4 × 8–10','90 s'],['Remada curvada com barra ou halteres','3 × 8–10','75 s'],['Remada unilateral com halter','3 × 10 cada lado','60 s'],['Rosca direta','3 × 10–12','60 s'],['Rosca martelo','2 × 12','45 s']]},
+ {titulo:'Dia 3 · Pernas',itens:[['Agachamento livre ou no smith','4 × 8–10','120 s'],['Leg press','3 × 10–12','90 s'],['Cadeira extensora','3 × 12–15','60 s'],['Mesa flexora','3 × 10–12','60 s'],['Panturrilha em pé','4 × 12–15','45 s']]},
+ {titulo:'Dia 4 · Ombros e abdômen',itens:[['Desenvolvimento com barra ou halteres','4 × 8–10','90 s'],['Elevação lateral','3 × 12–15','45 s'],['Crucifixo invertido','3 × 12–15','45 s'],['Abdominal crunch','3 × 15','45 s'],['Prancha','3 × 40 s','45 s']]}]},
+casa:{nome:'Treino em casa',freq:'3 dias por semana, com o mesmo treino. Se tiver halteres, use-os nos exercícios que pedem carga.',blocos:[
+ {titulo:'Treino único (A, B e C são iguais)',itens:[['Agachamento livre (ou com halteres)','3 × 15','60 s'],['Flexão de braço (joelhos no chão, se precisar)','3 × máximo','60 s'],['Afundo alternado','3 × 10 cada perna','60 s'],['Ponte de glúteo','3 × 15','45 s'],['Remada com halteres ou garrafas (se não tiver, pule)','3 × 12','45 s'],['Prancha','3 × 30–40 s','45 s'],['Prancha lateral','2 × 20 s cada lado','30 s']]}]},
+circuito:{nome:'Emagrecimento e condicionamento',freq:'3 dias por semana, com circuito e cardio no fim. Pode ser em casa ou na academia.',blocos:[
+ {titulo:'Circuito (faça 3 rodadas)',itens:[['Agachamento','15 repetições','45 s entre as rodadas'],['Flexão de braço (joelhos se precisar)','10 repetições','45 s entre as rodadas'],['Remada (halter, garrafa ou máquina)','12 repetições','45 s entre as rodadas'],['Abdominal crunch','15 repetições','45 s entre as rodadas'],['Burpee (ou marcha no lugar, se estiver começando)','8 repetições','60 s entre as rodadas']]},
+ {titulo:'Cardio (no fim do treino)',itens:[['Esteira, bicicleta ou caminhada em ritmo moderado','20 min','—']]}]}
+};
+const ESC_MOTIVOS={
+corpo:'Trabalha o corpo todo em cada treino, por isso serve bem para quem tem 3 dias e está começando ou voltando.',
+abc:'Você tem 4 dias e já treina há algum tempo: cada dia treina um grupo com mais volume, o que favorece ganho de massa.',
+casa:'Você treina em casa, então a ficha usa exercícios com o próprio corpo ou halteres simples.',
+circuito:'Seu objetivo é emagrecer e melhorar o condicionamento: o circuito mistura força e movimento, e o cardio no fim gasta mais energia.'};
+let ESC={obj:'',dias:'',local:'',peso:'',altura:'',lim:'',ok:false,err:''};
+try{Object.assign(ESC,JSON.parse(localStorage.getItem('esc:r')||'{}'))}catch(e){}
+function escSave(){try{localStorage.setItem('esc:r',JSON.stringify(ESC))}catch(e){}}
+function escTopo(sr){const n=sr.match(/\d+/g);return n?Number(n[n.length-1]):0}
+function escSug(sr,reps){
+ if(!reps)return 'Preencha a última série';
+ if(/máximo/.test(sr))return reps>=15?'Aumente a carga (+2 kg) na próxima vez':'Mantenha a carga e tente mais repetições';
+ if(reps>=escTopo(sr))return /\bs\b/.test(sr)?'Tente segurar mais tempo':'Aumente a carga (+2 kg) na próxima vez';
+ return 'Mantenha a carga e tente +1 repetição'}
+function escEscolher(r){
+ if(r.local==='casa'||r.local==='semequip')return 'casa';
+ if(r.obj==='emagrecer')return 'circuito';
+ if(r.obj==='massa'&&Number(r.dias)>=4)return 'abc';
+ return 'corpo'}
+function escTabela(p){
+ return p.blocos.map(b=>`<h3 class="esc-h">${esc(b.titulo)}</h3><div class="esc-wrap"><table class="esc-t"><thead><tr><th>Exercício</th><th>Séries × reps</th><th>Descanso</th><th>Carga (kg)</th><th>Reps</th><th>Próxima vez</th></tr></thead><tbody>${b.itens.map(([ex,sr,d])=>{
+  const kK=`esc:${p.nome}|${ex}|kg`,rK=`esc:${p.nome}|${ex}|reps`;let kv='',rv='';
+  try{kv=localStorage.getItem(kK)||'';rv=localStorage.getItem(rK)||''}catch(e){}
+  return `<tr data-sr="${esc(sr)}"><td>${esc(ex)}</td><td>${esc(sr)}</td><td>${esc(d)}</td><td><input class="esc-in" type="number" inputmode="decimal" min="0" step="any" data-prog="${esc(kK)}" data-campo="kg" value="${esc(kv)}" aria-label="Carga em kg"></td><td><input class="esc-in" type="number" inputmode="numeric" min="0" step="1" data-prog="${esc(rK)}" data-campo="reps" value="${esc(rv)}" aria-label="Repetições da última série"></td><td class="esc-sug">${esc(rv?escSug(sr,Number(rv)):'Preencha a última série')}</td></tr>`
+ }).join('')}</tbody></table></div>`).join('')}
+function vEscolher(){
+ const op=(k,v,l)=>`<button class="esc-op${ESC[k]===v?' on':''}" data-escq="${k}" data-escv="${v}">${l}</button>`;
+ let res='';
+ if(ESC.ok){
+  const ch=escEscolher(ESC),p=ESC_PLANOS[ch],mot=[ESC_MOTIVOS[ch]];
+  if(ESC.obj==='massa'&&ch!=='abc')mot.push('Para ganhar massa, aumente a carga quando completar todas as repetições com boa técnica.');
+  if(Number(ESC.dias)<=2)mot.push('Com só 2 dias, faça A e B na semana, e tente manter a frequência.');
+  res=`<section class="card esc-card"><p class="esc-m">Sua ficha</p><h2 class="esc-titulo">${esc(p.nome)}</h2><p class="esc-m">${esc(p.freq)}</p><p class="esc-h">Por que esta ficha</p><ul class="esc-m">${mot.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>${escTabela(p)}<p class="esc-m" style="margin-top:12px">Dica: anote a carga de cada exercício. Na semana seguinte, tente um pouco mais de peso ou uma repetição a mais.</p><button class="esc-btn2" id="esc-again">Refazer as perguntas</button></section>`;
+ }
+ const quiz=ESC.ok?'':`<section class="card esc-card">
+  <p class="esc-l">1. Qual é o seu peso (kg)?</p><input class="esc-in2" type="number" inputmode="decimal" data-escin="peso" value="${esc(ESC.peso)}" placeholder="Ex.: 75">
+  <p class="esc-l">2. Qual é a sua altura (cm)?</p><input class="esc-in2" type="number" inputmode="numeric" data-escin="altura" value="${esc(ESC.altura)}" placeholder="Ex.: 175">
+  <p class="esc-l">3. Qual é o seu objetivo?</p><div class="esc-g">${op('obj','massa','Ganhar massa')}${op('obj','emagrecer','Emagrecer')}${op('obj','saude','Saúde')}</div>
+  <p class="esc-l">4. Quantos dias por semana?</p><div class="esc-g">${[2,3,4,5].map(n=>op('dias',String(n),n+' dias')).join('')}</div>
+  <p class="esc-l">5. Onde você vai treinar?</p><div class="esc-g">${op('local','academia','Academia')}${op('local','casa','Casa com halteres')}${op('local','semequip','Casa, sem equipamento')}</div>
+  <p class="esc-l">6. Tem limitação de saúde ou lesão? (opcional)</p><textarea class="esc-in2" data-escin="lim" rows="2" placeholder="Ex.: dor no joelho">${esc(ESC.lim)}</textarea>
+  <button class="esc-go" id="esc-go">Ver minha ficha</button><p class="esc-err">${esc(ESC.err||'')}</p></section>`;
+ const todas=Object.values(ESC_PLANOS).map(p=>`<details class="esc-det"><summary>${esc(p.nome)}</summary><p class="esc-m">${esc(p.freq)}</p>${escTabela(p)}</details>`).join('');
+ return `<header class="top"><div><p>Treino sob medida</p><h1>Escolher ficha</h1></div></header>${quiz}${res}<h2 class="esc-h" style="font-size:18px;margin:22px 0 8px">Todas as fichas</h2>${todas}<p class="esc-m" style="margin-top:14px">Em todas as fichas: aqueça 5 minutos antes. Se sentir dor, pare o exercício. Quem tem problema de saúde deve falar com o médico antes de começar.</p>`}
+function escSet(k,v){ESC[k]=v;ESC.ok=false;ESC.err='';escSave();render()}
+function escGo(){
+ if(!ESC.obj||!ESC.dias||!ESC.local){ESC.err='Escolha objetivo, dias e onde você treina.';render();return}
+ ESC.err='';ESC.ok=true;escSave();render();scrollTo(0,0)}
+function escAgain(){ESC.ok=false;escSave();render();scrollTo(0,0)}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset&&t.dataset.escin){ESC[t.dataset.escin]=t.value;escSave();return}
+ if(t.dataset&&t.dataset.prog){
+  try{localStorage.setItem(t.dataset.prog,t.value)}catch(x){}
+  const tr=t.closest('tr');
+  if(tr&&t.dataset.campo==='reps')tr.querySelector('.esc-sug').textContent=escSug(tr.dataset.sr,Number(t.value));
+ }});
+
 document.addEventListener('click',async e=>{
   const t=e.target.closest('button,#shade');if(!t)return;
   if(t.id==='shade')return close();
   if(t.id==='tpill')return timerSheet();
+  if(t.dataset.escq)return escSet(t.dataset.escq,t.dataset.escv);
+  if(t.id==='esc-go')return escGo();
+  if(t.id==='esc-again')return escAgain();
   if(t.dataset.tab){tab=t.dataset.tab;if(tab==='treino')day=TODAY;shownCnt=null;render();scrollTo(0,0);return}
   if(t.id==='fab')return sheetAdd();
   if(t.dataset.day){day=t.dataset.day;shownCnt=null;render();return}
